@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EPILOGUE — Admin Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Full-viewport generative canvas -->
+  <canvas id="visualizerCanvas" aria-label="Epilogue love letter portrait studio"></canvas>
+
+  <!-- Drag-and-drop overlay -->
+  <div id="dropOverlay" class="drop-overlay" aria-hidden="true">
+    <div class="drop-card">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <polyline points="17 8 12 3 7 8" />
+        <line x1="12" y1="3" x2="12" y2="15" />
+      </svg>
+      <span>Drop image, video, or audio file</span>
+    </div>
+  </div>
+
+  <!-- Minimal Dark Glassmorphism Control Bar -->
+  <header id="controlBar" class="control-bar" role="region" aria-label="Studio controls">
+    <div class="bar-primary">
+      <!-- Brand -->
+      <div class="brand" title="Epilogue Admin Studio">
+        <span id="beatDot" class="beat-dot" aria-hidden="true"></span>
+        <span class="brand-name">STUDIO</span>
+      </div>
+
+      <span class="divider" aria-hidden="true"></span>
+
+      <!-- Primary Reel Transport -->
+      <div class="btn-group" role="group" aria-label="Playback controls">
+        <button id="startBtn" class="btn btn-icon-text btn-start" type="button" title="Preview fullscreen reel sequence">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="5 3 19 12 5 21 5 3" />
+          </svg>
+          <span>Start</span>
+        </button>
+
+        <button id="playPauseBtn" class="btn btn-icon" type="button" title="Preview Play / Pause (Space)" aria-label="Play or pause audio">
+          <svg id="playIcon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="6 4 20 12 6 20 6 4" />
+          </svg>
+          <svg id="pauseIcon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" hidden>
+            <rect x="6" y="4" width="4" height="16" rx="1" />
+            <rect x="14" y="4" width="4" height="16" rx="1" />
+          </svg>
+          <span id="playPauseLabel" class="sr-only">Play</span>
+        </button>
+
+        <button id="replayBtn" class="btn btn-icon" type="button" title="Replay Full Sequence (R)" aria-label="Replay sequence">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+        </button>
+      </div>
+
+      <span class="divider" aria-hidden="true"></span>
+
+      <!-- 4 Visual Modes -->
+      <div class="segmented" role="tablist" aria-label="Visual mode">
+        <button class="seg-btn active" type="button" role="tab" aria-selected="true" data-mode="love">Love Letter</button>
+        <button class="seg-btn" type="button" role="tab" aria-selected="false" data-mode="wordmatrix">Word Grid</button>
+        <button class="seg-btn" type="button" role="tab" aria-selected="false" data-mode="dots">Dots</button>
+        <button class="seg-btn" type="button" role="tab" aria-selected="false" data-mode="ascii">ASCII</button>
+      </div>
+
+      <span class="divider" aria-hidden="true"></span>
+
+      <!-- Color Theme Swatches -->
+      <div class="theme-group" role="group" aria-label="Color theme">
+        <button class="theme-btn active" type="button" data-theme="rose" title="Velvet Rose" aria-label="Velvet Rose theme">
+          <span class="swatch swatch-rose"></span>
+        </button>
+        <button class="theme-btn" type="button" data-theme="white" title="Pure White" aria-label="Pure White theme">
+          <span class="swatch swatch-white"></span>
+        </button>
+        <button class="theme-btn" type="button" data-theme="cream" title="Warm Cream" aria-label="Warm Cream theme">
+          <span class="swatch swatch-cream"></span>
+        </button>
+        <button class="theme-btn" type="button" data-theme="neon" title="Neon Cyan / Red" aria-label="Neon Cyan and Red theme">
+          <span class="swatch swatch-neon"></span>
+        </button>
+      </div>
+
+      <span class="divider" aria-hidden="true"></span>
+
+      <!-- Media Uploads -->
+      <div class="btn-group" role="group" aria-label="Media uploads">
+        <label class="btn btn-file" title="Upload photo or video">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2" />
+            <polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none" />
+          </svg>
+          <span id="mediaLabel">Media</span>
+          <input id="mediaInput" type="file" accept="image/*,video/*" hidden />
+        </label>
+
+        <label class="btn btn-file" title="Upload audio track">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13" />
+            <circle cx="6" cy="18" r="3" />
+            <circle cx="18" cy="16" r="3" />
+          </svg>
+          <span id="audioLabel">Audio</span>
+          <input id="audioInput" type="file" accept="audio/*" hidden />
+        </label>
+
+        <button id="videoAudioBtn" class="btn btn-icon-text btn-video-audio" type="button" hidden title="Switch between video sound and external song">
+          <span id="videoAudioLabel">Song</span>
+        </button>
+      </div>
+
+      <div class="bar-spacer"></div>
+
+      <!-- Publish Live Controls -->
+      <div class="btn-group" role="group" aria-label="Cloud publish controls">
+        <button id="publishBtn" class="btn btn-icon-text btn-publish" type="button" title="Push current media, song & settings live to your friend's viewer link">
+          <span id="publishLabel">Publish Live</span>
+        </button>
+
+        <button id="copyViewerBtn" class="btn btn-icon" type="button" title="Copy viewer URL for your friend" aria-label="Copy viewer link">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+          </svg>
+        </button>
+
+        <button id="authStatusBtn" class="btn btn-icon" type="button" title="Admin login / account status" aria-label="Account status">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+        </button>
+      </div>
+
+      <span class="divider" aria-hidden="true"></span>
+
+      <!-- Tools & Exports -->
+      <div class="btn-group" role="group" aria-label="Tools and exports">
+        <button id="autoBrushBtn" class="btn btn-icon-text active" type="button" title="Toggle auto-guided color brush tour">
+          <span class="spark-dot" aria-hidden="true"></span>
+          <span id="autoBrushLabel">Tour</span>
+        </button>
+
+        <button id="toggleParamsBtn" class="btn btn-icon active" type="button" title="Toggle sliders & text settings" aria-label="Toggle settings" aria-expanded="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="6" x2="20" y2="6" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="18" x2="20" y2="18" />
+            <circle cx="9" cy="6" r="2" fill="currentColor" />
+            <circle cx="15" cy="12" r="2" fill="currentColor" />
+            <circle cx="11" cy="18" r="2" fill="currentColor" />
+          </svg>
+        </button>
+
+        <button id="savePngBtn" class="btn btn-icon" type="button" title="Save PNG snapshot" aria-label="Save PNG">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+        </button>
+
+        <button id="recordBtn" class="btn btn-icon-text btn-record" type="button" title="Record canvas + audio to WebM reel">
+          <span class="rec-dot" aria-hidden="true"></span>
+          <span id="recordLabel">Rec</span>
+        </button>
+
+        <button id="fullscreenBtn" class="btn btn-icon" type="button" title="Toggle Fullscreen (F11)" aria-label="Toggle fullscreen">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9" />
+            <polyline points="9 21 3 21 3 15" />
+            <line x1="21" y1="3" x2="14" y2="10" />
+            <line x1="3" y1="21" x2="10" y2="14" />
+          </svg>
+        </button>
+
+        <button id="hideUiBtn" class="btn btn-icon-text" type="button" title="Hide UI & cursor (H)">
+          <span>Hide</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Parameters Row -->
+    <div id="paramsPanel" class="bar-secondary">
+      <div class="sliders-grid">
+        <label class="slider-control" for="densitySlider">
+          <div class="slider-head">
+            <span>Detail</span>
+            <output id="densityValue">136</output>
+          </div>
+          <input id="densitySlider" type="range" min="36" max="200" step="2" value="136" />
+        </label>
+
+        <label class="slider-control" for="claritySlider">
+          <div class="slider-head">
+            <span>Clarity</span>
+            <output id="clarityValue">24%</output>
+          </div>
+          <input id="claritySlider" type="range" min="0" max="65" step="1" value="24" />
+        </label>
+
+        <label class="slider-control" for="contrastSlider">
+          <div class="slider-head">
+            <span>Contrast</span>
+            <output id="contrastValue">1.45</output>
+          </div>
+          <input id="contrastSlider" type="range" min="0.5" max="3.2" step="0.05" value="1.45" />
+        </label>
+
+        <label class="slider-control" for="thresholdSlider">
+          <div class="slider-head">
+            <span>Threshold</span>
+            <output id="thresholdValue">0.08</output>
+          </div>
+          <input id="thresholdSlider" type="range" min="0.0" max="0.55" step="0.01" value="0.08" />
+        </label>
+
+        <label class="slider-control" for="brushSlider">
+          <div class="slider-head">
+            <span>Color Brush</span>
+            <output id="brushValue">135</output>
+          </div>
+          <input id="brushSlider" type="range" min="0" max="280" step="5" value="135" />
+        </label>
+
+        <label class="slider-control" for="beatSlider">
+          <div class="slider-head">
+            <span>Beat Sens.</span>
+            <output id="beatValue">1.20</output>
+          </div>
+          <input id="beatSlider" type="range" min="0.0" max="2.5" step="0.05" value="1.20" />
+        </label>
+
+        <label class="slider-control" for="glowSlider">
+          <div class="slider-head">
+            <span>Glow</span>
+            <output id="glowValue">0.95</output>
+          </div>
+          <input id="glowSlider" type="range" min="0.0" max="2.2" step="0.05" value="0.95" />
+        </label>
+      </div>
+
+      <!-- Phrase Source & Opening Sentence -->
+      <div id="textOptionsRow" class="text-options-row">
+        <div class="phrase-toggle" role="group" aria-label="Phrase source">
+          <button id="phraseMultiBtn" class="mini-seg active" type="button">24 Languages</button>
+          <button id="phraseCustomBtn" class="mini-seg" type="button">Custom</button>
+        </div>
+
+        <input
+          id="customTextInput"
+          class="text-input"
+          type="text"
+          spellcheck="false"
+          autocomplete="off"
+          placeholder="Custom words, names, or shayari..."
+          value="you are the quiet light in every dark frame · till the letter became you · "
+        />
+
+        <input
+          id="openingQuoteInput"
+          class="text-input quote-input"
+          type="text"
+          spellcheck="false"
+          autocomplete="off"
+          placeholder="Opening reel sentence..."
+          value="I wrote 'I love you' thousands of times… till the letter became you."
+          title="Sentence shown right as the song begins, before zooming out"
+        />
+      </div>
+    </div>
+
+    <!-- Hairline audio progress scrub bar -->
+    <div id="progressTrack" class="progress-track" title="Click to seek audio">
+      <div id="progressFill" class="progress-fill"></div>
+    </div>
+  </header>
+
+  <!-- Admin Auth Modal (Supabase Email/Password Login) -->
+  <div id="authModal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+      <div class="modal-head">
+        <h2 id="authModalTitle">Admin Publish Login</h2>
+        <button id="closeAuthModalBtn" class="btn btn-icon" type="button" aria-label="Close">×</button>
+      </div>
+      <p class="modal-sub">
+        Sign in once to claim ownership &amp; push live photo/song/quote updates to your friend's viewer link.
+      </p>
+      <form id="authForm" class="auth-form">
+        <input id="authEmailInput" class="text-input" type="email" placeholder="Admin email" required autocomplete="email" />
+        <input id="authPasswordInput" class="text-input" type="password" placeholder="Password" required autocomplete="current-password" />
+        <p id="authErrorMsg" class="auth-error" hidden></p>
+        <div class="modal-actions">
+          <button id="authSignOutBtn" class="btn" type="button" hidden>Sign Out</button>
+          <button id="authSubmitBtn" class="btn btn-publish" type="submit">Sign In</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Ephemeral toast notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Hidden media elements routed through Web Audio API -->
+  <audio id="audioEl" loop preload="auto" crossorigin="anonymous"></audio>
+  <video id="videoEl" playsinline loop muted preload="auto" crossorigin="anonymous" hidden></video>
+
+  <!-- Admin mode flag + Supabase config + pinned supabase-js v2 -->
+  <script>window.EPILOGUE_ROLE = 'admin';</script>
+  <script src="supabase-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
