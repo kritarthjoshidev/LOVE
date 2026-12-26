@@ -10,14 +10,14 @@
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=2" />
 </head>
 <body class="viewer-mode ui-hidden">
   <!-- Full-viewport generative canvas -->
   <canvas id="visualizerCanvas" aria-label="Interactive love letter portrait"></canvas>
 
   <!-- Minimal clean entry gate (1 tap required by browser policy to start audio + fullscreen) -->
-  <div id="viewerGate" class="viewer-gate">
+  <div id="viewerGate" class="viewer-gate" style="background: radial-gradient(circle at 50% 45%, #1b0b16 0%, #050207 72%);">
     <div class="viewer-gate-inner">
       <p id="viewerGateHint" class="viewer-gate-hint">something made for you</p>
       <button id="viewerStartBtn" class="viewer-start-btn" type="button">
@@ -41,8 +41,8 @@
 
   <!-- Viewer mode flag + Supabase config + pinned supabase-js v2 -->
   <script>window.EPILOGUE_ROLE = 'viewer';</script>
-  <script src="supabase-config.js"></script>
+  <script src="supabase-config.js?v=2"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-  <script src="script.js"></script>
+  <script src="script.js?v=2"></script>
 </body>
 </html>
