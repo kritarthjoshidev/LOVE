@@ -588,7 +588,17 @@ body.viewer-mode {
   align-items: center;
   justify-content: center;
   background: radial-gradient(circle at 50% 45%, #1b0b16 0%, #050207 72%);
+  cursor: default !important;
   transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.viewer-gate * {
+  cursor: default !important;
+}
+
+.viewer-gate button,
+.viewer-gate button * {
+  cursor: pointer !important;
 }
 
 .viewer-gate.hidden {
@@ -670,8 +680,12 @@ body.viewer-mode {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
+  cursor: pointer !important;
   transition: opacity 0.25s ease, transform 0.16s ease, background 0.16s ease;
+}
+
+.viewer-replay-btn * {
+  cursor: pointer !important;
 }
 
 .viewer-replay-btn:hover {
