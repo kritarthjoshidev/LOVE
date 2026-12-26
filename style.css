@@ -592,12 +592,15 @@ body.viewer-mode {
   transition: opacity 0.6s ease, transform 0.6s ease;
 }
 
-.viewer-gate * {
+body.ui-hidden .viewer-gate,
+body.ui-hidden .viewer-gate * {
   cursor: default !important;
 }
 
-.viewer-gate button,
-.viewer-gate button * {
+body.ui-hidden .viewer-gate button,
+body.ui-hidden .viewer-gate button *,
+body.ui-hidden .viewer-replay-btn,
+body.ui-hidden .viewer-replay-btn * {
   cursor: pointer !important;
 }
 
