@@ -1534,6 +1534,15 @@
     sceneCtx.fillStyle = theme.bg;
     sceneCtx.fillRect(0, 0, viewWidth, viewHeight);
 
+    // Never reveal the portrait behind the Viewer "Tap to Begin" screen (media still preloads in background)
+    if (IS_VIEWER && state.sequencePhase === 'idle') {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = theme.bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      requestAnimationFrame(renderFrame);
+      return;
+    }
+
     // PHASE 1: Realistic Cursor IDE Window (silent, razor-sharp no bloom wash)
     if (state.sequencePhase === 'coding') {
       const elapsed = (now - state.sequenceStartTime) / 1000;

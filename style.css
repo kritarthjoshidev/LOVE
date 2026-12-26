@@ -587,7 +587,7 @@ body.viewer-mode {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at 50% 45%, rgba(44, 18, 36, 0.55) 0%, #050207 72%);
+  background: radial-gradient(circle at 50% 45%, #1b0b16 0%, #050207 72%);
   transition: opacity 0.6s ease, transform 0.6s ease;
 }
 
