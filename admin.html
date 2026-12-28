@@ -1,17 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>EPILOGUE — Admin Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
-    rel="stylesheet"
-  />
-  <link rel="stylesheet" href="style.css?v=4" />
+    rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=5" />
 </head>
+
 <body>
   <!-- Full-viewport generative canvas -->
   <canvas id="visualizerCanvas" aria-label="Epilogue love letter portrait studio"></canvas>
@@ -41,14 +42,16 @@
 
       <!-- Primary Reel Transport -->
       <div class="btn-group" role="group" aria-label="Playback controls">
-        <button id="startBtn" class="btn btn-icon-text btn-start" type="button" title="Preview fullscreen reel sequence">
+        <button id="startBtn" class="btn btn-icon-text btn-start" type="button"
+          title="Preview fullscreen reel sequence">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
             <polygon points="5 3 19 12 5 21 5 3" />
           </svg>
           <span>Start</span>
         </button>
 
-        <button id="playPauseBtn" class="btn btn-icon" type="button" title="Preview Play / Pause (Space)" aria-label="Play or pause audio">
+        <button id="playPauseBtn" class="btn btn-icon" type="button" title="Preview Play / Pause (Space)"
+          aria-label="Play or pause audio">
           <svg id="playIcon" width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
             <polygon points="6 4 20 12 6 20 6 4" />
           </svg>
@@ -59,8 +62,10 @@
           <span id="playPauseLabel" class="sr-only">Play</span>
         </button>
 
-        <button id="replayBtn" class="btn btn-icon" type="button" title="Replay Full Sequence (R)" aria-label="Replay sequence">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <button id="replayBtn" class="btn btn-icon" type="button" title="Replay Full Sequence (R)"
+          aria-label="Replay sequence">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
             <path d="M3 3v5h5" />
           </svg>
@@ -71,7 +76,8 @@
 
       <!-- 4 Visual Modes -->
       <div class="segmented" role="tablist" aria-label="Visual mode">
-        <button class="seg-btn active" type="button" role="tab" aria-selected="true" data-mode="love">Love Letter</button>
+        <button class="seg-btn active" type="button" role="tab" aria-selected="true" data-mode="love">Love
+          Letter</button>
         <button class="seg-btn" type="button" role="tab" aria-selected="false" data-mode="wordmatrix">Word Grid</button>
         <button class="seg-btn" type="button" role="tab" aria-selected="false" data-mode="dots">Dots</button>
         <button class="seg-btn" type="button" role="tab" aria-selected="false" data-mode="ascii">ASCII</button>
@@ -81,7 +87,8 @@
 
       <!-- Color Theme Swatches -->
       <div class="theme-group" role="group" aria-label="Color theme">
-        <button class="theme-btn active" type="button" data-theme="rose" title="Velvet Rose" aria-label="Velvet Rose theme">
+        <button class="theme-btn active" type="button" data-theme="rose" title="Velvet Rose"
+          aria-label="Velvet Rose theme">
           <span class="swatch swatch-rose"></span>
         </button>
         <button class="theme-btn" type="button" data-theme="white" title="Pure White" aria-label="Pure White theme">
@@ -90,7 +97,8 @@
         <button class="theme-btn" type="button" data-theme="cream" title="Warm Cream" aria-label="Warm Cream theme">
           <span class="swatch swatch-cream"></span>
         </button>
-        <button class="theme-btn" type="button" data-theme="neon" title="Neon Cyan / Red" aria-label="Neon Cyan and Red theme">
+        <button class="theme-btn" type="button" data-theme="neon" title="Neon Cyan / Red"
+          aria-label="Neon Cyan and Red theme">
           <span class="swatch swatch-neon"></span>
         </button>
       </div>
@@ -100,7 +108,8 @@
       <!-- Media Uploads -->
       <div class="btn-group" role="group" aria-label="Media uploads">
         <label class="btn btn-file" title="Upload photo or video">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
             <rect x="2" y="4" width="20" height="16" rx="2" />
             <polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none" />
           </svg>
@@ -109,7 +118,8 @@
         </label>
 
         <label class="btn btn-file" title="Upload audio track">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
             <path d="M9 18V5l12-2v13" />
             <circle cx="6" cy="18" r="3" />
             <circle cx="18" cy="16" r="3" />
@@ -118,7 +128,8 @@
           <input id="audioInput" type="file" accept="audio/*" hidden />
         </label>
 
-        <button id="videoAudioBtn" class="btn btn-icon-text btn-video-audio" type="button" hidden title="Switch between video sound and external song">
+        <button id="videoAudioBtn" class="btn btn-icon-text btn-video-audio" type="button" hidden
+          title="Switch between video sound and external song">
           <span id="videoAudioLabel">Song</span>
         </button>
       </div>
@@ -127,19 +138,24 @@
 
       <!-- Publish Live Controls -->
       <div class="btn-group" role="group" aria-label="Cloud publish controls">
-        <button id="publishBtn" class="btn btn-icon-text btn-publish" type="button" title="Push current media, song & settings live to your friend's viewer link">
+        <button id="publishBtn" class="btn btn-icon-text btn-publish" type="button"
+          title="Push current media, song & settings live to your friend's viewer link">
           <span id="publishLabel">Publish Live</span>
         </button>
 
-        <button id="copyViewerBtn" class="btn btn-icon" type="button" title="Copy viewer URL for your friend" aria-label="Copy viewer link">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <button id="copyViewerBtn" class="btn btn-icon" type="button" title="Copy viewer URL for your friend"
+          aria-label="Copy viewer link">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
             <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
             <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
           </svg>
         </button>
 
-        <button id="authStatusBtn" class="btn btn-icon" type="button" title="Admin login / account status" aria-label="Account status">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <button id="authStatusBtn" class="btn btn-icon" type="button" title="Admin login / account status"
+          aria-label="Account status">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
             <path d="M7 11V7a5 5 0 0 1 10 0v4" />
           </svg>
@@ -150,13 +166,16 @@
 
       <!-- Tools & Exports -->
       <div class="btn-group" role="group" aria-label="Tools and exports">
-        <button id="autoBrushBtn" class="btn btn-icon-text active" type="button" title="Toggle auto-guided color brush tour">
+        <button id="autoBrushBtn" class="btn btn-icon-text active" type="button"
+          title="Toggle auto-guided color brush tour">
           <span class="spark-dot" aria-hidden="true"></span>
           <span id="autoBrushLabel">Tour</span>
         </button>
 
-        <button id="toggleParamsBtn" class="btn btn-icon active" type="button" title="Toggle sliders & text settings" aria-label="Toggle settings" aria-expanded="true">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <button id="toggleParamsBtn" class="btn btn-icon active" type="button" title="Toggle sliders & text settings"
+          aria-label="Toggle settings" aria-expanded="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
             <line x1="4" y1="6" x2="20" y2="6" />
             <line x1="4" y1="12" x2="20" y2="12" />
             <line x1="4" y1="18" x2="20" y2="18" />
@@ -167,20 +186,24 @@
         </button>
 
         <button id="savePngBtn" class="btn btn-icon" type="button" title="Save PNG snapshot" aria-label="Save PNG">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
             <polyline points="7 10 12 15 17 10" />
             <line x1="12" y1="15" x2="12" y2="3" />
           </svg>
         </button>
 
-        <button id="recordBtn" class="btn btn-icon-text btn-record" type="button" title="Record canvas + audio to WebM reel">
+        <button id="recordBtn" class="btn btn-icon-text btn-record" type="button"
+          title="Record canvas + audio to WebM reel">
           <span class="rec-dot" aria-hidden="true"></span>
           <span id="recordLabel">Rec</span>
         </button>
 
-        <button id="fullscreenBtn" class="btn btn-icon" type="button" title="Toggle Fullscreen (F11)" aria-label="Toggle fullscreen">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <button id="fullscreenBtn" class="btn btn-icon" type="button" title="Toggle Fullscreen (F11)"
+          aria-label="Toggle fullscreen">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
             <polyline points="15 3 21 3 21 9" />
             <polyline points="9 21 3 21 3 15" />
             <line x1="21" y1="3" x2="14" y2="10" />
@@ -261,26 +284,14 @@
           <button id="phraseCustomBtn" class="mini-seg" type="button">Custom</button>
         </div>
 
-        <input
-          id="customTextInput"
-          class="text-input"
-          type="text"
-          spellcheck="false"
-          autocomplete="off"
+        <input id="customTextInput" class="text-input" type="text" spellcheck="false" autocomplete="off"
           placeholder="Custom words, names, or shayari..."
-          value="you are the quiet light in every dark frame · till the letter became you · "
-        />
+          value="you are the quiet light in every dark frame · till the letter became you · " />
 
-        <input
-          id="openingQuoteInput"
-          class="text-input quote-input"
-          type="text"
-          spellcheck="false"
-          autocomplete="off"
+        <input id="openingQuoteInput" class="text-input quote-input" type="text" spellcheck="false" autocomplete="off"
           placeholder="Opening reel sentence..."
           value="I wrote 'I love you' thousands of times… till the letter became you."
-          title="Sentence shown right as the song begins, before zooming out"
-        />
+          title="Sentence shown right as the song begins, before zooming out" />
       </div>
     </div>
 
@@ -301,8 +312,10 @@
         Sign in once to claim ownership &amp; push live photo/song/quote updates to your friend's viewer link.
       </p>
       <form id="authForm" class="auth-form">
-        <input id="authEmailInput" class="text-input" type="email" placeholder="Admin email" required autocomplete="email" />
-        <input id="authPasswordInput" class="text-input" type="password" placeholder="Password" required autocomplete="current-password" />
+        <input id="authEmailInput" class="text-input" type="email" placeholder="Admin email" required
+          autocomplete="email" />
+        <input id="authPasswordInput" class="text-input" type="password" placeholder="Password" required
+          autocomplete="current-password" />
         <p id="authErrorMsg" class="auth-error" hidden></p>
         <div class="modal-actions">
           <button id="authSignOutBtn" class="btn" type="button" hidden>Sign Out</button>
@@ -317,12 +330,13 @@
 
   <!-- Hidden media elements routed through Web Audio API -->
   <audio id="audioEl" loop preload="auto" crossorigin="anonymous"></audio>
-  <video id="videoEl" playsinline loop muted preload="auto" crossorigin="anonymous" hidden></video>
+  <video id="videoEl" playsinline webkit-playsinline loop muted preload="auto" crossorigin="anonymous" hidden></video>
 
   <!-- Admin mode flag + Supabase config + pinned supabase-js v2 -->
   <script>window.EPILOGUE_ROLE = 'admin';</script>
-  <script src="supabase-config.js?v=2"></script>
+  <script src="supabase-config.js?v=5"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-  <script src="script.js?v=2"></script>
+  <script src="script.js?v=5"></script>
 </body>
+
 </html>

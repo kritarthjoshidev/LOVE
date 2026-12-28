@@ -69,9 +69,20 @@
   };
 
   // ---------------------------------------------------------------------------
-  // Role & Supabase Client Setup
+  // Role, Mobile Capability Detection & Supabase Client Setup
   // ---------------------------------------------------------------------------
   const IS_VIEWER = window.EPILOGUE_ROLE === 'viewer';
+  const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') || window.innerWidth <= 768;
+  const SUPPORTS_CTX_FILTER = (() => {
+    try {
+      const testCtx = document.createElement('canvas').getContext('2d');
+      if (!testCtx || !('filter' in testCtx)) return false;
+      testCtx.filter = 'blur(1px)';
+      return testCtx.filter === 'blur(1px)';
+    } catch (_) {
+      return false;
+    }
+  })();
   const SUPABASE_CFG = window.EPILOGUE_SUPABASE || null;
   const sb =
     SUPABASE_CFG && window.supabase && typeof window.supabase.createClient === 'function'
@@ -210,6 +221,7 @@
     remoteAudioUrl: null,
     currentUser: null,
     publishAfterLogin: false,
+    pendingViewerStart: false,
     // Cinematic Reel Sequence ('idle' | 'coding' | 'quote' | 'zoom' | 'complete')
     sequencePhase: 'idle',
     sequenceStartTime: 0,
@@ -335,9 +347,10 @@
   }
 
   function resizeCanvas() {
-    viewWidth = window.innerWidth;
-    viewHeight = window.innerHeight;
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const vv = window.visualViewport;
+    viewWidth = Math.round(vv ? vv.width : window.innerWidth);
+    viewHeight = Math.round(vv ? vv.height : window.innerHeight);
+    dpr = Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.5 : 2);
 
     canvas.width = Math.round(viewWidth * dpr);
     canvas.height = Math.round(viewHeight * dpr);
@@ -347,8 +360,8 @@
     sceneCanvas.width = canvas.width;
     sceneCanvas.height = canvas.height;
 
-    glowCanvas.width = Math.max(64, Math.round(viewWidth * 0.28));
-    glowCanvas.height = Math.max(64, Math.round(viewHeight * 0.28));
+    glowCanvas.width = Math.max(48, Math.round(viewWidth * (SUPPORTS_CTX_FILTER ? 0.28 : 0.16)));
+    glowCanvas.height = Math.max(48, Math.round(viewHeight * (SUPPORTS_CTX_FILTER ? 0.28 : 0.16)));
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     sceneCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -474,7 +487,11 @@
       state.wordLayoutKey = '';
       mediaLabel && (mediaLabel.textContent = displayName.length > 10 ? `${displayName.slice(0, 9)}…` : displayName);
       buildLuminanceGrid(state.targetCols);
-      if (state.sequencePhase === 'idle' || state.sequencePhase === 'complete') {
+      if (state.pendingViewerStart) {
+        state.pendingViewerStart = false;
+        viewerGate && viewerGate.classList.add('hidden');
+        startCinematicReel();
+      } else if (state.sequencePhase === 'idle' || state.sequencePhase === 'complete') {
         triggerReveal();
       }
     };
@@ -508,7 +525,11 @@
       state.hasMedia = true;
       state.lastSampledCols = -1;
       buildLuminanceGrid(state.targetCols);
-      if (state.sequencePhase === 'idle' || state.sequencePhase === 'complete') {
+      if (state.pendingViewerStart) {
+        state.pendingViewerStart = false;
+        viewerGate && viewerGate.classList.add('hidden');
+        startCinematicReel();
+      } else if (state.sequencePhase === 'idle' || state.sequencePhase === 'complete') {
         videoEl.play().catch(() => {});
         triggerReveal();
       }
@@ -909,17 +930,17 @@
       sceneCtx.fill();
     });
 
-    const pillW = Math.min(340, winW * 0.44);
+    const pillW = Math.min(340, winW * (winW < 460 ? 0.56 : 0.44));
     drawRoundedRect(sceneCtx, -pillW * 0.5, wy + 8, pillW, 22, 6);
     sceneCtx.fillStyle = '#1c1c23';
     sceneCtx.fill();
     sceneCtx.strokeStyle = '#2a2a35';
     sceneCtx.stroke();
-    sceneCtx.font = '500 11px "Inter", sans-serif';
+    sceneCtx.font = `500 ${winW < 460 ? 9.5 : 11}px "Inter", sans-serif`;
     sceneCtx.fillStyle = '#9ca3af';
     sceneCtx.textAlign = 'center';
     sceneCtx.textBaseline = 'middle';
-    sceneCtx.fillText('epilogue — love-letter.js  ·  Cursor', 0, wy + titleH * 0.5 + 0.5);
+    sceneCtx.fillText(winW < 460 ? 'epilogue — love-letter.js' : 'epilogue — love-letter.js  ·  Cursor', 0, wy + titleH * 0.5 + 0.5);
 
     // Activity Bar
     if (actW > 0) {
@@ -1006,11 +1027,11 @@
     // Code lines
     const lines = state.codeLines;
     const lineH = Math.min(22, Math.max(120, edH - 18) / Math.max(1, lines.length));
-    const fontSize = clamp(Math.min(lineH * 0.62, edW / 44), 10.5, 13.5);
+    const fontSize = clamp(Math.min(lineH * 0.62, edW / (winW < 460 ? 34 : 44)), winW < 460 ? 7.8 : 10.5, 13.5);
     sceneCtx.font = `500 ${fontSize.toFixed(1)}px "JetBrains Mono", monospace`;
     const charW = sceneCtx.measureText('M').width;
-    const gutterW = Math.max(38, charW * 5);
-    const codeX = edX + gutterW + 10;
+    const gutterW = Math.max(winW < 460 ? 26 : 38, charW * 4.4);
+    const codeX = edX + gutterW + (winW < 460 ? 6 : 10);
     const codeY = edY + 10;
 
     let remCheck = charsToShow;
@@ -1091,12 +1112,18 @@
     const stY = wy + winH - statusH;
     sceneCtx.fillStyle = '#141419';
     sceneCtx.fillRect(wx, stY, winW, statusH);
-    sceneCtx.font = '500 10px "Inter", sans-serif';
+    sceneCtx.font = `500 ${winW < 460 ? 9 : 10}px "Inter", sans-serif`;
     sceneCtx.textAlign = 'left';
     sceneCtx.fillStyle = '#9ca3af';
-    sceneCtx.fillText('⎇  main    ⊗ 0   ⚠ 0', wx + 14, stY + statusH * 0.5 + 0.5);
+    sceneCtx.fillText(winW < 460 ? '⎇ main' : '⎇  main    ⊗ 0   ⚠ 0', wx + 12, stY + statusH * 0.5 + 0.5);
     sceneCtx.textAlign = 'right';
-    sceneCtx.fillText(`Ln ${activeLine + 1}, Col ${activeCol}    UTF-8    JavaScript    Cursor Tab`, wx + winW - 14, stY + statusH * 0.5 + 0.5);
+    sceneCtx.fillText(
+      winW < 460
+        ? `Ln ${activeLine + 1}, Col ${activeCol}   JS`
+        : `Ln ${activeLine + 1}, Col ${activeCol}    UTF-8    JavaScript    Cursor Tab`,
+      wx + winW - 12,
+      stY + statusH * 0.5 + 0.5
+    );
 
     sceneCtx.fillStyle = accent;
     sceneCtx.globalAlpha = 0.65;
@@ -1220,13 +1247,31 @@
     maskCtx.globalAlpha = 1;
     state.hoveredWord = closestWord;
 
-    // 2. Build razor-sharp Per-Pixel Monochrome image buffer (preserve bright highlights — no flat black veil!)
+    // 2. Build razor-sharp Per-Pixel Monochrome image buffer (Safari ctx.filter safe!)
     colorCtx.clearRect(0, 0, bw, bh);
     const brightBoost = Math.round(112 + pulse * 26 - state.threshold * 28);
     const contrastPct = Math.round(state.contrast * 108 + state.threshold * 75);
-    colorCtx.filter = `grayscale(100%) contrast(${contrastPct}%) brightness(${Math.max(85, brightBoost)}%)`;
-    colorCtx.drawImage(media.el, 0, 0, bw, bh);
-    colorCtx.filter = 'none';
+    if (SUPPORTS_CTX_FILTER) {
+      colorCtx.filter = `grayscale(100%) contrast(${contrastPct}%) brightness(${Math.max(85, brightBoost)}%)`;
+      colorCtx.drawImage(media.el, 0, 0, bw, bh);
+      colorCtx.filter = 'none';
+    } else {
+      // Software fallback for iOS Safari / WebViews without CanvasRenderingContext2D.filter
+      colorCtx.drawImage(media.el, 0, 0, bw, bh);
+      try {
+        const imgD = colorCtx.getImageData(0, 0, bw, bh);
+        const d = imgD.data;
+        const cFac = contrastPct / 100;
+        const bFac = Math.max(85, brightBoost) / 100;
+        for (let i = 0; i < d.length; i += 4) {
+          let lum = (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) * bFac;
+          lum = (lum - 128) * cFac + 128;
+          const v = lum < 0 ? 0 : lum > 255 ? 255 : lum;
+          d[i] = v; d[i + 1] = v; d[i + 2] = v;
+        }
+        colorCtx.putImageData(imgD, 0, 0);
+      } catch (_) {}
+    }
 
     // Subtle theme tint multiply so Velvet Rose / Warm Cream / Neon look cohesive
     if (state.theme !== 'white') {
@@ -1245,9 +1290,13 @@
 
       brushCtx.clearRect(0, 0, bw, bh);
       brushCtx.globalCompositeOperation = 'source-over';
-      brushCtx.filter = `contrast(${Math.round(clamp(state.contrast * 94, 88, 175))}%) saturate(140%) brightness(${Math.round(110 + pulse * 26)}%)`;
-      brushCtx.drawImage(media.el, 0, 0, bw, bh);
-      brushCtx.filter = 'none';
+      if (SUPPORTS_CTX_FILTER) {
+        brushCtx.filter = `contrast(${Math.round(clamp(state.contrast * 94, 88, 175))}%) saturate(140%) brightness(${Math.round(110 + pulse * 26)}%)`;
+        brushCtx.drawImage(media.el, 0, 0, bw, bh);
+        brushCtx.filter = 'none';
+      } else {
+        brushCtx.drawImage(media.el, 0, 0, bw, bh);
+      }
 
       // Feather real color smoothly outward from the brush center
       const featR = brushR * 1.4;
@@ -1460,12 +1509,19 @@
     const eff = state.glowStrength * (0.42 + pulse * 0.65);
     if (eff > 0.03) {
       glowCtx.clearRect(0, 0, glowCanvas.width, glowCanvas.height);
-      glowCtx.filter = `blur(${clamp(3 + eff * 3.0, 2, 10).toFixed(1)}px)`;
-      glowCtx.drawImage(sceneCanvas, 0, 0, glowCanvas.width, glowCanvas.height);
-      glowCtx.filter = 'none';
+      if (SUPPORTS_CTX_FILTER) {
+        glowCtx.filter = `blur(${clamp(3 + eff * 3.0, 2, 10).toFixed(1)}px)`;
+        glowCtx.drawImage(sceneCanvas, 0, 0, glowCanvas.width, glowCanvas.height);
+        glowCtx.filter = 'none';
+      } else {
+        // Fast bilinear downsampled bloom fallback for iOS Safari without ctx.filter
+        glowCtx.imageSmoothingEnabled = true;
+        glowCtx.imageSmoothingQuality = 'high';
+        glowCtx.drawImage(sceneCanvas, 0, 0, glowCanvas.width, glowCanvas.height);
+      }
 
       ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = clamp(eff * 0.36, 0, 0.85);
+      ctx.globalAlpha = clamp(eff * (SUPPORTS_CTX_FILTER ? 0.36 : 0.24), 0, 0.85);
       ctx.drawImage(glowCanvas, 0, 0, canvas.width, canvas.height);
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;
@@ -1476,30 +1532,69 @@
   // Start Cinematic Reel Sequence:
   // Cursor IDE (silent) → Song Starts + Opening Quote → Zoom-Out + Auto Color Brush
   // ---------------------------------------------------------------------------
-  async function startCinematicReel() {
+  // Synchronously unlock Web Audio + media playback inside the user's tap gesture (CRITICAL for iPhone Safari & Android Chrome!)
+  function unlockMediaInGesture() {
+    ensureAudioContext();
+    if (state.hasAudio && audioEl.src) {
+      audioEl.muted = true;
+      const p = audioEl.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          // Stay paused at 0:00 until Phase 2 (only if coding intro hasn't already finished)
+          if (state.sequencePhase === 'idle' || state.sequencePhase === 'coding') {
+            audioEl.pause();
+            try { audioEl.currentTime = 0; } catch (_) {}
+          }
+          audioEl.muted = false;
+        }).catch(() => {
+          audioEl.muted = false;
+        });
+      } else {
+        audioEl.muted = false;
+      }
+    }
+    if (state.mediaType === 'video' && videoEl.src) {
+      videoEl.muted = true;
+      const vp = videoEl.play();
+      if (vp && typeof vp.then === 'function') {
+        vp.then(() => {
+          if (state.sequencePhase === 'idle' || state.sequencePhase === 'coding') {
+            videoEl.pause();
+            try { videoEl.currentTime = 0; } catch (_) {}
+          }
+          videoEl.muted = !state.useVideoAudio;
+        }).catch(() => {
+          videoEl.muted = !state.useVideoAudio;
+        });
+      } else {
+        videoEl.muted = !state.useVideoAudio;
+      }
+    }
+  }
+
+  function startCinematicReel() {
+    // 1. Unlock audio synchronously FIRST — before any async call loses the mobile gesture token!
+    unlockMediaInGesture();
+
     if (!state.hasMedia) {
+      if (IS_VIEWER) {
+        state.pendingViewerStart = true;
+        if (viewerGateHint) viewerGateHint.textContent = 'loading… one moment';
+        return;
+      }
       showToast('Upload a photo or video first', 2600);
       return;
     }
-    try {
-      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-        await document.documentElement.requestFullscreen();
-      }
-    } catch (_) {}
+
+    // 2. Non-blocking fullscreen request (skip on iOS where element fullscreen is unsupported)
+    if (!IS_MOBILE && !document.fullscreenElement && document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
 
     setUiHidden(true, true);
 
-    // Pause both audio & video at 0:00 while Cursor IDE types in silence
-    audioEl.pause();
-    if (state.mediaType === 'video') {
-      videoEl.pause();
-      try { videoEl.currentTime = 0; } catch (_) {}
-      videoEl.muted = !state.useVideoAudio;
-    }
     state.isPlaying = false;
     updatePlayButtonUI();
-    ensureAudioContext();
-    try { audioEl.currentTime = 0; } catch (_) {}
 
     const active = getActiveAudioElement();
     const rawDur = active.duration && Number.isFinite(active.duration) && active.duration > 2
@@ -1980,8 +2075,11 @@
   // ---------------------------------------------------------------------------
   if (viewerStartBtn) {
     viewerStartBtn.addEventListener('click', () => {
-      viewerGate && viewerGate.classList.add('hidden');
+      // Unlock audio immediately; only hide gate once media is ready so mobile 4G never flashes blank black!
       startCinematicReel();
+      if (state.hasMedia) {
+        viewerGate && viewerGate.classList.add('hidden');
+      }
     });
   }
   if (viewerReplayBtn) {
@@ -2312,6 +2410,9 @@
   });
 
   window.addEventListener('resize', resizeCanvas);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', resizeCanvas);
+  }
 
   // Bootstrap
   resizeCanvas();
